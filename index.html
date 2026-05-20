@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Music App - Fix Complete</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            background-color: #f5f7fa;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            user-select: none;
+        }
+
+        .title {
+            margin-top: 10px;
+            font-size: 18px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        #paper {
+            background-color: #ffffff;
+            padding: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            margin-top: 5px;
+        }
+
+        .controls {
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+        .clear-btn {
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .clear-btn:active {
+            background-color: #dc2626;
+        }
+
+        .palette {
+            width: 100%;
+            max-width: 900px;
+            background-color: #ffffff;
+            border-top: 1px solid #e0e0e0;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            border-right: 1px solid #eee;
+            padding-right: 8px;
+        }
+
+        .button-group:last-child {
+            border-right: none;
+            padding-right: 0;
+        }
+
+        .btn {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 8px;
+            font-size: 11px;
+            color: #475569;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .btn.active {
+            background-color: #1a73e8;
+            color: #ffffff;
+            border-color: #1a73e8;
+        }
+
+        .keyboard-container {
+            width: 100%;
+            background-color: #ffffff;
+            padding: 10px 0 0 0;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 -4px 10px rgba(0,0,0,0.05);
+            margin-top: auto;
+            padding-bottom: 30px; 
+        }
+
+        .keyboard {
+            display: flex;
+            position: relative;
+            height: 150px;
+            padding-bottom: 5px;
+        }
+
+        .white-key {
+            width: 45px;
+            height: 140px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 0 0 4px 4px;
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            padding-bottom: 10px;
+            box-sizing: border-box;
+        }
+
+        .white-key:active {
+            background: #e2e8f0;
+        }
+
+        .key-label {
+            font-size: 10px;
+            color: #aaa;
+            border: 1px solid #eee;
+            border-radius: 3px;
+            padding: 1px 3px;
+            background-color: #fafafa;
+            pointer-events: none;
+        }
+
+        .black-key {
+            width: 28px;
+            height: 90px;
+            background: #111;
+            border-radius: 0 0 3px 3px;
+            position: absolute;
+            z-index: 2;
+            cursor: pointer;
+        }
+
+        .black-key:active {
+            background: #333;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="title">ベイスターズ</div>
+    
+    <div id="paper"></div>
+
+    <div class="controls">
+        <button class="clear-btn" id="clearBtn">全部消す</button>
+    </div>
+
+    <div class="palette">
+        <div class="button-group accidental-group">
+            <div class="btn">♮ ナチュラル</div>
+            <div class="btn">♯ シャープ</div>
+            <div class="btn">♭ フラット</div>
+        </div>
+        <div class="button-group note-group">
+            <div class="btn" data-duration="w">𝅝 全音符</div>
+            <div class="btn active" data-duration="q">♩ 4分音符</div>
+            <div class="btn" data-duration="h">𝅗𝅥 2分音符</div>
+            <div class="btn" data-duration="8">♪ 8分音符</div>
+        </div>
+        <div class="button-group note-group">
+            <div class="btn" data-duration="16">𝅘𝅥 16分音符</div>
+            <div class="btn" data-duration="32">𝅘𝅥𝅮 32分音符</div>
+        </div>
+        <div class="button-group tool-group">
+            <div class="btn">付点</div>
+            <div class="btn">連符</div>
+        </div>
+    </div>
+
+    <div class="keyboard-container">
+        <div class="keyboard">
+            <div class="white-key" data-note="c/4"><span class="key-label">ド4</span></div>
+            <div class="white-key" data-note="d/4"><span class="key-label">レ4</span></div>
+            <div class="white-key" data-note="e/4"><span class="key-label">ミ4</span></div>
+            <div class="white-key" data-note="f/4"><span class="key-label">ファ4</span></div>
+            <div class="white-key" data-note="g/4"><span class="key-label">ソ4</span></div>
+            <div class="white-key" data-note="a/4"><span class="key-label">ラ4</span></div>
+            <div class="white-key" data-note="b/4"><span class="key-label">シ4</span></div>
+            <div class="white-key" data-note="c/5"><span class="key-label">ド5</span></div>
+            <div class="white-key" data-note="d/5"><span class="key-label">レ5</span></div>
+            <div class="white-key" data-note="e/5"><span class="key-label">ミ5</span></div>
+
+            <div class="black-key" data-note="c#/4" style="left: 31px;"></div>
+            <div class="black-key" data-note="d#/4" style="left: 76px;"></div>
+            <div class="black-key" data-note="f#/4" style="left: 166px;"></div>
+            <div class="black-key" data-note="g#/4" style="left: 211px;"></div>
+            <div class="black-key" data-note="a#/4" style="left: 256px;"></div>
+            <div class="black-key" data-note="c#/5" style="left: 346px;"></div>
+            <div class="black-key" data-note="d#/5" style="left: 391px;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.2/build/cjs/vexflow.js"></script>
+
+    <script>
+        const { Renderer, Stave, StaveConnector, StaveNote, Formatter } = Vex.Flow;
+
+        let notesList = [];
+        let currentDuration = "q";
+
+        const durationBeats = {
+            "w": 4.0,
+            "h": 2.0,
+            "q": 1.0,
+            "8": 0.5,
+            "16": 0.25,
+            "32": 0.125
+        };
+
+        function drawScore() {
+            const div = document.getElementById("paper");
+            div.innerHTML = "";
+
+            const renderer = new Renderer(div, Renderer.Backends.SVG);
+            renderer.resize(800, 260);
+            const context = renderer.getContext();
+
+            let staveX = 50;
+            let staveWidth = 260;
+            
+            const topStave = new Stave(staveX, 10, staveWidth);
+            topStave.addClef("treble").addTimeSignature("4/4");
+            topStave.setContext(context).draw();
+
+            const bottomStave = new Stave(staveX, 120, staveWidth);
+            bottomStave.addClef("bass").addTimeSignature("4/4");
+            bottomStave.setContext(context).draw();
+
+            const connector = new StaveConnector(topStave, bottomStave);
+            connector.setType(StaveConnector.type.BRACKET).setContext(context).draw();
+            const line = new StaveConnector(topStave, bottomStave);
+            line.setType(StaveConnector.type.SINGLE).setContext(context).draw();
+
+            const topStave2 = new Stave(staveX + staveWidth, 10, staveWidth);
+            topStave2.setContext(context).draw();
+            const bottomStave2 = new Stave(staveX + staveWidth, 120, staveWidth);
+            bottomStave2.setContext(context).draw();
+
+            let measure1Notes = [];
+            let measure2Notes = [];
+            let currentBeatsSum = 0;
+
+            notesList.forEach(noteData => {
+                const hasAccidental = noteData.key.includes("#");
+                
+                const staveNote = new StaveNote({
+                    clef: "treble",
+                    keys: [noteData.key],
+                    duration: noteData.duration
+                });
+
+                if (hasAccidental) {
+                    staveNote.addModifier(new Vex.Flow.Accidental("#"));
+                }
+
+                const noteBeats = durationBeats[noteData.noteType];
+                
+                if (currentBeatsSum + 0.001 < 4.0) {
+                    measure1Notes.push(staveNote);
+                } else {
+                    measure2Notes.push(staveNote);
+                }
+                currentBeatsSum += noteBeats;
+            });
+
+            // 【超重要バグ修正】
+            // Voiceの「拍数足りないエラー」を防ぐため、
+            // 「今ある音符の合計拍数」をリアルタイムに計算してVoiceを作る。
+            // これで1拍未満でも絶対にエラーにならず、即座に画面に映る！
+
+            if (measure1Notes.length > 0) {
+                let m1Beats = 0;
+                notesList.slice(0, measure1Notes.length).forEach(n => m1Beats += durationBeats[n.noteType]);
+                
+                const voice1 = new Vex.Flow.Voice({ num_beats: m1Beats, beat_value: 4 });
+                // 拍数の自動チェックを一時的に甘くしてエラーを強制回避する魔法
+                voice1.setMode(Vex.Flow.Voice.Mode.SOFT); 
+                voice1.addTickables(measure1Notes);
+
+                const formatter = new Formatter();
+                formatter.joinVoices([voice1]);
+                formatter.format(measure1Notes, staveWidth - 60);
+                measure1Notes.forEach(note => note.setContext(context).draw());
+            }
+
+            if (measure2Notes.length > 0) {
+                let m2Beats = 0;
+                notesList.slice(measure1Notes.length).forEach(n => m2Beats += durationBeats[n.noteType]);
+
+                const voice2 = new Vex.Flow.Voice({ num_beats: m2Beats, beat_value: 4 });
+                voice2.setMode(Vex.Flow.Voice.Mode.SOFT);
+                voice2.addTickables(measure2Notes);
+
+                const formatter = new Formatter();
+                formatter.joinVoices([voice2]);
+                formatter.format(measure2Notes, staveWidth - 30);
+                measure2Notes.forEach(note => note.setContext(context).draw());
+            }
+        }
+
+        drawScore();
+
+
+        // --- ピアノ鍵盤をタップしたときの処理 ---
+        const allKeys = document.querySelectorAll('.white-key, .black-key');
+        allKeys.forEach(key => {
+            key.addEventListener('click', () => {
+                let totalBeats = 0;
+                notesList.forEach(n => totalBeats += durationBeats[n.noteType]);
+
+                const nextNoteBeats = durationBeats[currentDuration];
+
+                if (totalBeats + nextNoteBeats > 8.0) {
+                    alert("2小節（8拍）がいっぱいだぜ！");
+                    return;
+                }
+
+                const tappedNote = key.getAttribute('data-note');
+                
+                notesList.push({
+                    key: tappedNote,
+                    duration: currentDuration,
+                    noteType: currentDuration
+                });
+                
+                drawScore();
+            });
+        });
+
+
+        // --- 全部消すボタン ---
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            notesList = [];
+            drawScore();
+        });
+
+
+        // --- パレットの選択切り替え ---
+        const noteButtons = document.querySelectorAll('.note-group .btn');
+        noteButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                noteButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                currentDuration = button.getAttribute('data-duration');
+            });
+        });
+
+        const accidentalButtons = document.querySelectorAll('.accidental-group .btn');
+        accidentalButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                if (button.classList.contains('active')) {
+                    button.classList.remove('active');
+                } else {
+                    accidentalButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
